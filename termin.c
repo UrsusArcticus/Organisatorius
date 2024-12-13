@@ -1,4 +1,6 @@
 #include "termin.h"
+#include <stdio.h>
+#include "tools.h"
 
 struct _KalendariusTermin {
 	GObject parent_instance;
@@ -6,13 +8,17 @@ struct _KalendariusTermin {
   int dauer;
   char* betreff;
   char* info;
-  bool mehrtaegig;
+  gboolean mehrtaegig;
   int tage;
 };
 
 G_DEFINE_TYPE (KalendariusTermin, kalendarius_termin, G_TYPE_OBJECT)
 
-static void kalendarius_termin_init(KalendariusTermin *self) {}
+static void kalendarius_termin_init(KalendariusTermin *self) {
+  self->mehrtaegig = false;
+  self->tage = 1;
+  self->dauer = 60;
+}
 
 static void kalendarius_termin_class_init(KalendariusTerminClass *klass) {}
 
@@ -52,11 +58,11 @@ char* kalendarius_termin_get_info(KalendariusTermin* self)  {
   return self->info;
 }
 
-void kalendarius_termin_set_mehrtaetig(KalendariusTermin* self, bool mehrtaegig) {
+void kalendarius_termin_set_mehrtaegig(KalendariusTermin* self, gboolean mehrtaegig) {
   self->mehrtaegig = mehrtaegig;
 }
 
-bool kalendarius_termin_get_mehrtaetig(KalendariusTermin* self) {
+gboolean kalendarius_termin_get_mehrtaegig(KalendariusTermin* self) {
   return self->mehrtaegig;
 }
 
@@ -64,18 +70,52 @@ void kalendarius_termin_set_tage(KalendariusTermin* self, int tage) {
   self->tage = tage;
 }
 
-bool kalendarius_termin_get_tage(KalendariusTermin* self) {
+int kalendarius_termin_get_tage(KalendariusTermin* self) {
   return self->tage;
 }
 
-struct tm* new_datetime(int year, int month, int day, int hour, int minute) {
-  struct tm* t = malloc(sizeof(struct tm));
-  t->tm_mday = day;
-  t->tm_mon = month - 1;
-  t->tm_year = year - 1900;
-  t->tm_hour = hour;
-  t->tm_min = minute;
-  t->tm_sec = 0;
-  mktime(t);
-  return t;
+gchar* kalendarius_termin_get_uhrzeit_as_string(KalendariusTermin* self) {
+  return g_strdup_printf("%i:%i", g_date_time_get_hour(self->time), g_date_time_get_minute(self->time));
+}
+
+char* kalendarius_termin_get_dauer_as_string(KalendariusTermin* self) {
+  char* sdauer;
+  int s, m;
+  if ( self->mehrtaegig ) {
+    sdauer = malloc(calc_digits(self->tage) + 6);
+    sprintf(sdauer, "%i Tage", self->tage);
+    return sdauer;
+  } else {
+    if ( self->dauer == 60 ) {
+      return "1 Stunde";
+    }
+    if ( self->dauer == 1 ) {
+      return "1 Minute";
+    }
+    if ( self->dauer <= 0 ) {
+      return "unbekannt";
+    }
+    if ( self->dauer < 60 ) {
+      sdauer = malloc(calc_digits(self->dauer) + 9);
+      sprintf(sdauer, "%i Minuten", self->dauer);
+      return sdauer;
+    }
+    if ( self->dauer % 60 == 0 ) {
+      s = self->dauer / 60;
+      sdauer = malloc(calc_digits(s) + 9);
+      sprintf(sdauer, "%i Stunden", s);
+      return sdauer;
+    }
+    if ( self->dauer > 60 && self->dauer < 120 ) {
+      m = self->dauer % 60;
+      sdauer = malloc(calc_digits(s) + calc_digits(m) + 17);
+      sprintf(sdauer, "1 Stunde %i Minuten", m);
+      return sdauer;
+    }
+    s = self->dauer / 60;
+    m = self->dauer % 60;
+    sdauer = malloc(calc_digits(s) + calc_digits(m) + 18);
+    sprintf(sdauer, "%i Stunden %i Minuten", s, m);
+    return sdauer;
+  }
 }

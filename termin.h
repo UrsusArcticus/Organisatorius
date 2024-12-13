@@ -1,7 +1,6 @@
 #pragma once
 
 #include <gtk/gtk.h>
-// #include <time.h>
 
 G_BEGIN_DECLS
 
@@ -28,14 +27,16 @@ char* kalendarius_termin_get_info(KalendariusTermin*);
 
 void kalendarius_termin_set_info(KalendariusTermin*, char*);
 
-void kalendarius_termin_set_mehrtaetig(KalendariusTermin* self, bool mehrtaegig);
+void kalendarius_termin_set_mehrtaegig(KalendariusTermin* self, gboolean mehrtaegig);
 
-bool kalendarius_termin_get_mehrtaetig(KalendariusTermin* self);
+gboolean kalendarius_termin_get_mehrtaegig(KalendariusTermin* self);
 
 void kalendarius_termin_set_tage(KalendariusTermin* self, int tage);
 
-bool kalendarius_termin_get_tage(KalendariusTermin* self);
+int kalendarius_termin_get_tage(KalendariusTermin* self);
+
+gchar* kalendarius_termin_get_uhrzeit_as_string(KalendariusTermin* self);
+
+char* kalendarius_termin_get_dauer_as_string(KalendariusTermin* self);
 
 G_END_DECLS
-
-struct tm* new_datetime(int year, int month, int day, int hour, int minute);

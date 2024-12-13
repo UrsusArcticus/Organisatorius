@@ -1,21 +1,32 @@
 #include "termin_window.h"
 #include "task.h"
 #include "project.h"
+#include "file.h"
 #include "tools.h"
-#include "cJSON/cJSON.h"
+#include "config.h"
 
+Config *config = NULL;
+GtkWidget *window;
 GListStore *kalender_store;
 GListStore *tasks_store;
-
-
+GListStore *projects_store;
 GtkWidget *task_window;
 GtkWidget *task_title_widget;
 GtkWidget *task_description_view;
 
 
+void init_config() {
+  config = load_config();
+  if (config == NULL) {
+    config = create_empty_config();
+    return;
+  }
+  load_file(config->data_file, kalender_store, tasks_store);
+}
 
 void new_termin_callback(GtkButton* button, gpointer d) {
-  g_list_store_append(kalender_store, get_termin());
+  KalendariusTermin *t = get_termin();
+  g_list_store_append(kalender_store, t);
 }
 
 void new_termin_clicked(GtkButton* button, gpointer d) {
@@ -23,7 +34,7 @@ void new_termin_clicked(GtkButton* button, gpointer d) {
 }
 
 void new_task(GtkButton* button, gpointer d) {
-  GtkEntryBuffer* title_buffer = gtk_text_get_buffer(GTK_TEXT (task_title_widget));
+  GtkEntryBuffer* title_buffer = gtk_entry_get_buffer(GTK_ENTRY (task_title_widget));
   const char* title_buffer_text = gtk_entry_buffer_get_text(title_buffer);
   char* title = copy_string ((char*)title_buffer_text);
 
@@ -43,11 +54,17 @@ void new_task(GtkButton* button, gpointer d) {
 void show_new_task_window(GtkButton* button, gpointer d) {
   GtkWidget *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 15);
   task_window = gtk_window_new();
-  task_title_widget = gtk_text_new();
+  gtk_window_set_title(GTK_WINDOW(task_window), "Neue Aufgabe");
+  GtkWidget* label_title = gtk_label_new("Titel");
+  task_title_widget = gtk_entry_new();
   task_description_view = gtk_text_view_new();
+  GtkWidget* frame = gtk_frame_new("Beschreibung");
+  gtk_frame_set_child(GTK_FRAME(frame), task_description_view);
+  gtk_widget_set_size_request(frame, 300, 200);
   gtk_window_set_default_size (GTK_WINDOW (task_window), 300, 400);
+  gtk_box_append(GTK_BOX(box), label_title);
   gtk_box_append(GTK_BOX(box), task_title_widget);
-  gtk_box_append(GTK_BOX(box), task_description_view);
+  gtk_box_append(GTK_BOX(box), frame);
   GtkWidget *button_ok = gtk_button_new();
   gtk_box_append(GTK_BOX(box), button_ok);
   gtk_button_set_label(GTK_BUTTON (button_ok), "OK");
@@ -56,24 +73,40 @@ void show_new_task_window(GtkButton* button, gpointer d) {
   gtk_window_present(GTK_WINDOW (task_window));
 }
 
+void show_new_project_window(GtkButton* button, gpointer d) {
+
+}
+
 void setup_listitem(GtkSignalListItemFactory* factory, GtkListItem *list_item) {
   GtkWidget *label = gtk_label_new( "" );
   gtk_list_item_set_child( list_item, label );
 }
 
-void bind_betreff_listitem (GtkSignalListItemFactory* self, GtkListItem *list_item) {
+void bind_betreff_termin_listitem (GtkSignalListItemFactory* self, GtkListItem *list_item) {
   GtkWidget* label = gtk_list_item_get_child( list_item );
   KalendariusTermin* t = KALENDARIUS_TERMIN (gtk_list_item_get_item(list_item));
   gtk_label_set_label( GTK_LABEL( label ), kalendarius_termin_get_betreff(t));
 }
 
-void bind_datum_listitem (GtkSignalListItemFactory* self, GtkListItem *list_item) {
+void bind_datum_termin_listitem (GtkSignalListItemFactory* self, GtkListItem *list_item) {
   GtkWidget* label = gtk_list_item_get_child( list_item );
   KalendariusTermin* t = KALENDARIUS_TERMIN (gtk_list_item_get_item(list_item));
   gtk_label_set_label( GTK_LABEL( label ), g_date_time_format (kalendarius_termin_get_time(t), "%e.%B %Y"));
 }
 
-void bind_info_listitem (GtkSignalListItemFactory* self, GtkListItem *list_item) {
+void bind_zeit_termin_listitem(GtkSignalListItemFactory* self, GtkListItem *list_item) {
+  GtkWidget* label = gtk_list_item_get_child( list_item );
+  KalendariusTermin* t = KALENDARIUS_TERMIN (gtk_list_item_get_item(list_item));
+  gtk_label_set_label( GTK_LABEL( label ), g_date_time_format(kalendarius_termin_get_time(t), "%H:%M"));
+}
+
+void bind_dauer_termin_listitem(GtkSignalListItemFactory* self, GtkListItem *list_item) {
+  GtkWidget* label = gtk_list_item_get_child( list_item );
+  KalendariusTermin* t = KALENDARIUS_TERMIN (gtk_list_item_get_item(list_item));
+  gtk_label_set_label( GTK_LABEL( label ), kalendarius_termin_get_dauer_as_string(t));
+}
+
+void bind_info_termin_listitem (GtkSignalListItemFactory* self, GtkListItem *list_item) {
   GtkWidget* label = gtk_list_item_get_child( list_item );
   KalendariusTermin* t = KALENDARIUS_TERMIN (gtk_list_item_get_item(list_item));
   gtk_label_set_label( GTK_LABEL( label ),  kalendarius_termin_get_info(t));
@@ -113,7 +146,7 @@ void setup_kalendar_page(GtkBox* kalender_panel) {
 
   GtkListItemFactory* betreff_factory = gtk_signal_list_item_factory_new();
   g_signal_connect(betreff_factory, "setup", G_CALLBACK(setup_listitem), NULL);
-  g_signal_connect(betreff_factory, "bind", G_CALLBACK(bind_betreff_listitem), NULL);
+  g_signal_connect(betreff_factory, "bind", G_CALLBACK(bind_betreff_termin_listitem), NULL);
 
   GtkColumnViewColumn *betreff_column = gtk_column_view_column_new("Betreff", betreff_factory);
   gtk_column_view_column_set_resizable(betreff_column, TRUE);
@@ -121,16 +154,32 @@ void setup_kalendar_page(GtkBox* kalender_panel) {
 
   GtkListItemFactory* datum_factory = gtk_signal_list_item_factory_new();
   g_signal_connect(datum_factory, "setup", G_CALLBACK(setup_listitem), NULL);
-  g_signal_connect(datum_factory, "bind", G_CALLBACK(bind_datum_listitem), NULL);
+  g_signal_connect(datum_factory, "bind", G_CALLBACK(bind_datum_termin_listitem), NULL);
   
   GtkColumnViewColumn *datum_column = gtk_column_view_column_new("Datum", datum_factory);
   gtk_column_view_column_set_resizable(datum_column, TRUE);
   gtk_column_view_append_column(GTK_COLUMN_VIEW (kalender_view), datum_column);
 
+  GtkListItemFactory* zeit_factory = gtk_signal_list_item_factory_new();
+  g_signal_connect(zeit_factory, "setup", G_CALLBACK(setup_listitem), NULL);
+  g_signal_connect(zeit_factory, "bind", G_CALLBACK(bind_zeit_termin_listitem), NULL);
+  
+  GtkColumnViewColumn *zeit_column = gtk_column_view_column_new("Uhrzeit", zeit_factory);
+  gtk_column_view_column_set_resizable(zeit_column, TRUE);
+  gtk_column_view_append_column(GTK_COLUMN_VIEW (kalender_view), zeit_column);
+
+  GtkListItemFactory* dauer_factory = gtk_signal_list_item_factory_new();
+  g_signal_connect(dauer_factory, "setup", G_CALLBACK(setup_listitem), NULL);
+  g_signal_connect(dauer_factory, "bind", G_CALLBACK(bind_dauer_termin_listitem), NULL);
+  
+  GtkColumnViewColumn *dauer_column = gtk_column_view_column_new("Dauer", dauer_factory);
+  gtk_column_view_column_set_resizable(dauer_column, TRUE);
+  gtk_column_view_append_column(GTK_COLUMN_VIEW (kalender_view), dauer_column);
+
   GtkListItemFactory* info_factory = gtk_signal_list_item_factory_new();
   g_signal_connect(info_factory, "setup", G_CALLBACK(setup_listitem), NULL);
-  g_signal_connect(info_factory, "bind", G_CALLBACK(bind_info_listitem), NULL);
-  
+  g_signal_connect(info_factory, "bind", G_CALLBACK(bind_info_termin_listitem), NULL);
+
   GtkColumnViewColumn *info_column = gtk_column_view_column_new("Info", info_factory);
   gtk_column_view_column_set_expand(info_column, TRUE);
   gtk_column_view_append_column(GTK_COLUMN_VIEW (kalender_view), info_column);
@@ -139,8 +188,7 @@ void setup_kalendar_page(GtkBox* kalender_panel) {
 }
 
 void setup_tasks_page(GtkBox* tasks_panel) {
-  GtkWidget* new_button = gtk_button_new();
-  gtk_button_set_label(GTK_BUTTON(new_button), "Neue Aufgabe");
+  GtkWidget* new_button = gtk_button_new_with_label("Neue Aufgabe");
   gtk_box_append(tasks_panel, new_button);
   g_signal_connect(new_button, "clicked", G_CALLBACK(show_new_task_window), NULL);
 
@@ -170,11 +218,32 @@ void setup_tasks_page(GtkBox* tasks_panel) {
   GtkColumnViewColumn *status_column = gtk_column_view_column_new("Status", taskstatus_factory);
   gtk_column_view_append_column(GTK_COLUMN_VIEW (task_view), status_column);
 
+  GMenu* tasks_menu_model = g_menu_new();
+  g_menu_append(tasks_menu_model, "Aufgabe loeschen", "task-delete");
+  GtkWidget* tasks_menu = gtk_popover_menu_new_from_model(G_MENU_MODEL(tasks_menu_model));
+  gtk_widget_set_parent(tasks_menu, new_button);
+
   gtk_box_append(tasks_panel, task_view);
 }
 
+void setup_projects_page(GtkBox* projects_panel) {
+  GtkWidget* new_button = gtk_button_new_with_label("Neues Projekt");
+  gtk_box_append(projects_panel, new_button);
+  g_signal_connect(new_button, "clicked", G_CALLBACK(show_new_project_window), NULL);
+
+  projects_store = g_list_store_new(KALENDARIUS_TYPE_PROJECT);
+  GtkMultiSelection* project_selection_model = gtk_multi_selection_new(G_LIST_MODEL(projects_store));
+
+  GtkWidget* project_view = gtk_column_view_new(GTK_SELECTION_MODEL(project_selection_model));
+}
+
+gboolean close_request(GtkWindow* self, gpointer user_data) {
+  g_print(config->data_file);
+  save_config(config);
+  return FALSE;
+}
+
 static void activate(GtkApplication *app, gpointer user_data) {
-  GtkWidget *window;
   GtkWidget *pages;
   GtkWidget *kalender_panel;
   GtkWidget *kalender_label;
@@ -198,6 +267,7 @@ static void activate(GtkApplication *app, gpointer user_data) {
 
   setup_kalendar_page(GTK_BOX(kalender_panel));
   setup_tasks_page(GTK_BOX (aufgaben_panel));
+  setup_projects_page(GTK_BOX(project_panel));
   
   pages = gtk_notebook_new();
   gtk_notebook_append_page(GTK_NOTEBOOK (pages), kalender_panel, kalender_label);
@@ -206,53 +276,37 @@ static void activate(GtkApplication *app, gpointer user_data) {
   gtk_window_set_child(GTK_WINDOW (window), pages);
 
   gtk_application_window_set_show_menubar(GTK_APPLICATION_WINDOW (window), TRUE);
+  g_signal_connect(GTK_WINDOW (window), "close-request", G_CALLBACK(close_request), NULL);
   gtk_window_present (GTK_WINDOW (window));
+  init_config();
 }
 
-void save_file () {
-  g_print ( "Save the data to a file.\n");
-  FILE * f = fopen ("/home/philipp/dev/kalendarius/kalendarius.json", "w");
-  cJSON * kData = cJSON_CreateObject();
-  cJSON * tasks = cJSON_CreateArray();
-  cJSON_AddItemToObject (kData, "tasks", tasks);
-  int tasks_length = g_list_model_get_n_items ( G_LIST_MODEL (tasks_store));
-  for ( int i = 0; i < tasks_length; i++ ) {
-    cJSON * task = cJSON_CreateObject();
-    KalendariusTask * t = KALENDARIUS_TASK (g_list_model_get_item ( G_LIST_MODEL (tasks_store), i));
-    cJSON_AddItemToObject(task, "name", cJSON_CreateString (kalendarius_task_get_name (t)));
-    cJSON_AddItemToObject(task, "description", cJSON_CreateString (kalendarius_task_get_description (t)));
-    cJSON_AddItemToObject(task, "status", cJSON_CreateNumber(kalendarius_task_get_status(t)));
-    cJSON_AddItemToObject (tasks, "task", task);
-  }
-  fputs ( cJSON_Print(kData), f );
-  fclose ( f );
-  cJSON_Delete(kData);
+
+
+void save_file_callback(GtkFileDialog* dialog, GAsyncResult* res, gpointer data) {
+  GFile* f = gtk_file_dialog_save_finish(dialog, res, NULL);
+  char* p = g_file_get_path(f);
+  save_file(p, kalender_store, tasks_store);
+  config->data_file = p;
+  g_object_unref(f);
 }
 
-void load_file () {
-  g_print ( "Load Data from file.\n" );
-  FILE * f = fopen ("/home/philipp/dev/kalendarius/kalendarius.json", "r");
-  fseek (f, 0, SEEK_END);
-  long size = ftell (f);
-  fseek (f, 0, SEEK_SET);
-  char file_content [size];
-  fread (file_content, 1, size, f);
-  fclose (f);
-  //g_print (file_content);
-  cJSON *kData = cJSON_Parse (file_content);
-  cJSON *tasks = cJSON_GetObjectItemCaseSensitive (kData, "tasks");
-  cJSON *task = NULL;
-  cJSON_ArrayForEach(task, tasks) {
-    KalendariusTask* t = kalendarius_task_new();
-    cJSON* task_name = cJSON_GetObjectItemCaseSensitive (task, "name");
-    kalendarius_task_set_name(t, copy_string(task_name->valuestring));
-    cJSON* task_description = cJSON_GetObjectItemCaseSensitive (task, "description");
-    kalendarius_task_set_description(t, copy_string(task_description->valuestring));
-    cJSON* task_status = cJSON_GetObjectItemCaseSensitive (task, "status");
-    kalendarius_task_set_status (t, task_status->valueint);
-    g_list_store_append (tasks_store, t);
-  }
-  cJSON_Delete (kData);
+void load_file_callback(GtkFileDialog* dialog, GAsyncResult* res, gpointer data) {
+  GFile* f = gtk_file_dialog_open_finish(dialog, res, NULL);
+  char* p = g_file_get_path(f);
+  load_file(p, kalender_store, tasks_store);
+  config->data_file = p;
+  g_object_unref(f);
+}
+
+void save_file_click () {
+  GtkFileDialog* dialog = gtk_file_dialog_new();
+  gtk_file_dialog_save(dialog, GTK_WINDOW(window), NULL, (GAsyncReadyCallback)save_file_callback, NULL);
+}
+
+void load_file_click() {
+  GtkFileDialog* dialog = gtk_file_dialog_new();
+  gtk_file_dialog_open(dialog, GTK_WINDOW(window), NULL, (GAsyncReadyCallback)load_file_callback, NULL);
 }
 
 void menu_action_callback (GSimpleAction *action,
@@ -262,10 +316,10 @@ void menu_action_callback (GSimpleAction *action,
   const gchar * action_name = g_action_get_name ( G_ACTION (action) );
 
   if ( g_ascii_strcasecmp( action_name, "save" ) == 0 ) {
-    save_file ();
+    save_file_click ();
   }
   if ( g_ascii_strcasecmp( action_name, "load" ) == 0 ) {
-    load_file ();
+    load_file_click ();
   }
 }
 
