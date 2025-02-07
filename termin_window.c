@@ -1,5 +1,6 @@
 #include "termin_window.h"
 #include "tools.h"
+#include "calendar.h"
 
 GtkWidget *termin_window;
 GtkWidget *termin_title_widget;
@@ -11,31 +12,32 @@ GtkWidget* cb_mehrtaegig;
 GtkWidget* anzahl_tage;
 GtkWidget* termin_description_view;
 
-void (*new_termin)();
 
-GDateTime* create_termin_datetime(GtkCalendar* calendar, int hour, int minute) {
-  int year = gtk_calendar_get_year(calendar);
-  int month =  gtk_calendar_get_month(calendar);
-  int day = gtk_calendar_get_day(calendar);
+GDateTime* create_termin_datetime(GDate* date, int hour, int minute) {
+  int year = g_date_get_year(date);
+  int month =  g_date_get_month(date);
+  int day = g_date_get_day(date);
   return g_date_time_new_local(year, month, day, hour, minute, 0);
 }
 
-void ok_click() {
+
+static void ok_click(GtkButton *button, gpointer* store) {
   gtk_window_close (GTK_WINDOW (termin_window));
   gtk_window_destroy (GTK_WINDOW (termin_window));
-  (*new_termin)();
+  g_list_store_append (G_LIST_STORE(store), get_termin());
 }
 
-void mehrtaegig_toggled() {
+static void mehrtaegig_toggled() {
   gtk_widget_set_sensitive(anzahl_tage, gtk_check_button_get_active(GTK_CHECK_BUTTON(cb_mehrtaegig)));
 }
 
-void show_new_termin_window(void (*new_termin_callback)()) {
+void show_new_termin_window(GListStore *termine) {
   GtkWidget *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 15);
   termin_window = gtk_window_new();
+  gtk_window_set_title(GTK_WINDOW(termin_window), "Neuer Termin");
 
   termin_title_widget = gtk_entry_new();
-  calendar = gtk_calendar_new();
+  calendar = kalendarius_calendar_new();
   termin_description_view = gtk_text_view_new();
   gtk_box_append(GTK_BOX(box), gtk_label_new("Titel"));
   gtk_box_append(GTK_BOX(box), termin_title_widget);
@@ -70,8 +72,7 @@ void show_new_termin_window(void (*new_termin_callback)()) {
   GtkWidget *button_ok = gtk_button_new();
   gtk_button_set_label(GTK_BUTTON (button_ok), "OK");
   gtk_box_append(GTK_BOX(box), button_ok);
-  new_termin = new_termin_callback;
-  g_signal_connect(button_ok, "clicked", G_CALLBACK(ok_click), NULL);
+  g_signal_connect(button_ok, "clicked", G_CALLBACK(ok_click), termine);
   gtk_window_set_default_size (GTK_WINDOW (termin_window), 500, 400);
   gtk_window_set_child(GTK_WINDOW(termin_window), box);
   gtk_window_present(GTK_WINDOW (termin_window));
@@ -82,11 +83,12 @@ KalendariusTermin* get_termin() {
 
   GtkEntryBuffer* title_buffer = gtk_entry_get_buffer(GTK_ENTRY (termin_title_widget));
   const char* title_buffer_text = gtk_entry_buffer_get_text(title_buffer);
-  char* title = copy_string ((char*)title_buffer_text);
+  char* title = kalendarius_copy_string ((char*)title_buffer_text);
 
+  GDate *date = kalendarius_calendar_get_date(KALENDARIUS_CALENDAR(calendar));
   int stunde = gtk_spin_button_get_value_as_int(GTK_SPIN_BUTTON(uhr_stunde));
   int minute = gtk_spin_button_get_value_as_int(GTK_SPIN_BUTTON(uhr_minute));
-  GDateTime* date = create_termin_datetime(GTK_CALENDAR (calendar), stunde, minute);
+  GDateTime *date_time = create_termin_datetime(date, stunde, minute);
 
   GtkTextBuffer *desc_buffer = gtk_text_view_get_buffer (GTK_TEXT_VIEW (termin_description_view));
   GtkTextIter start, end;
@@ -94,7 +96,7 @@ KalendariusTermin* get_termin() {
   char* description = gtk_text_buffer_get_text (desc_buffer, &start, &end, TRUE);
 
   kalendarius_termin_set_betreff(t, title);
-  kalendarius_termin_set_time(t, date);
+  kalendarius_termin_set_time(t, date_time);
   kalendarius_termin_set_info(t, description);
   kalendarius_termin_set_dauer(t, gtk_spin_button_get_value_as_int(GTK_SPIN_BUTTON(dauer)));
   kalendarius_termin_set_mehrtaegig(t, gtk_check_button_get_active(GTK_CHECK_BUTTON(cb_mehrtaegig)));

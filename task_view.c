@@ -1,0 +1,142 @@
+#include "task_view.h"
+#include "task_creation.h"
+
+struct _TaskView {
+	GtkBox parent_instance;
+
+	GtkWidget *menu;
+	GListStore *tasks;
+};
+
+G_DEFINE_TYPE(TaskView, task_view, GTK_TYPE_BOX)
+
+static void task_view_dispose (GObject *object) {
+	G_OBJECT_CLASS(task_view_parent_class)->dispose (object);
+}
+
+static void task_view_finalize(GObject *object) {
+	G_OBJECT_CLASS(task_view_parent_class)->finalize(object);
+}
+
+static void cp_pressed(GtkGestureClick *gesture, int, double x, double y, gpointer* d) {
+  TaskView *self = TASK_VIEW(d);
+  gtk_popover_set_pointing_to(GTK_POPOVER(self->menu), &(const GdkRectangle){x,y,1,1});
+  gtk_popover_popup(GTK_POPOVER(self->menu));
+}
+
+static void new_task_click(GtkButton *button, gpointer* self) {
+  show_new_task_window(TASK_VIEW(self)->tasks);
+}
+
+static void task_open() {}
+
+static void task_view_map(GtkWidget *widget) {
+  TaskView *self = TASK_VIEW(widget);
+
+  GMenu *menu = g_menu_new();
+  GMenuItem *menu_item_open = g_menu_item_new("Aufgabe oeffnen", "task.open");
+  GMenuItem *menu_item_delete = g_menu_item_new("Aufgabe löschen", "task.delete");
+  g_menu_append_item(menu, menu_item_open);
+  g_menu_append_item(menu, menu_item_delete);
+  g_object_unref(menu_item_open);
+  g_object_unref(menu_item_delete);
+
+  self->menu = gtk_popover_menu_new_from_model(G_MENU_MODEL(menu));
+  gtk_widget_set_parent(self->menu, widget);
+
+  GtkGesture *gesture = gtk_gesture_click_new();
+  gtk_gesture_single_set_button (GTK_GESTURE_SINGLE(gesture), 3);
+  gtk_widget_add_controller(widget, GTK_EVENT_CONTROLLER(gesture));
+
+  g_signal_connect(gesture, "pressed", G_CALLBACK(cp_pressed), self);
+
+  GTK_WIDGET_CLASS(task_view_parent_class)->map(widget);
+}
+
+static void task_view_size_allocate(GtkWidget *widget, int width, int height, int baseline) {
+  TaskView* self = TASK_VIEW(widget);
+  gtk_popover_present(GTK_POPOVER(self->menu));
+}
+
+static void task_view_class_init(TaskViewClass *klass) {
+  GObjectClass *object_class = G_OBJECT_CLASS(klass);
+  GtkWidgetClass *widget_class = GTK_WIDGET_CLASS(klass);
+
+  object_class->dispose = task_view_dispose;
+  object_class->finalize = task_view_finalize;
+  widget_class->map = task_view_map;
+  widget_class->size_allocate = task_view_size_allocate;
+
+  gtk_widget_class_install_action(widget_class, "task.open", NULL, task_open);
+}
+
+static void setup_listitem(GtkSignalListItemFactory* factory, GtkListItem *list_item) {
+  GtkWidget *label = gtk_label_new("");
+  gtk_list_item_set_child(list_item, label);
+}
+
+static void bind_taskname_listitem (GtkSignalListItemFactory* self, GtkListItem *list_item) {
+  GtkWidget* label = gtk_list_item_get_child( list_item );
+  KalendariusTask* t = KALENDARIUS_TASK (gtk_list_item_get_item(list_item));
+  gtk_label_set_label( GTK_LABEL( label ), kalendarius_task_get_name(t));
+}
+
+static void bind_taskdescription_listitem (GtkSignalListItemFactory* self, GtkListItem *list_item) {
+  GtkWidget* label = gtk_list_item_get_child( list_item );
+  KalendariusTask* t = KALENDARIUS_TASK (gtk_list_item_get_item(list_item));
+  gtk_label_set_label( GTK_LABEL( label ), kalendarius_task_get_description(t));
+}
+
+static void bind_taskstatus_listitem (GtkSignalListItemFactory* self, GtkListItem *list_item) {
+  GtkWidget* label = gtk_list_item_get_child( list_item );
+  KalendariusTask* t = KALENDARIUS_TASK (gtk_list_item_get_item(list_item));
+  int status = kalendarius_task_get_status(t);
+  gtk_label_set_label( GTK_LABEL( label ), ( status == 0 ) ? "Offen" : "in Bearbeitung");
+}
+
+static void task_view_init(TaskView *instance) {
+
+  gtk_orientable_set_orientation(GTK_ORIENTABLE(instance), GTK_ORIENTATION_VERTICAL);
+  
+  GtkWidget* new_button = gtk_button_new_with_label("Neue Aufgabe");
+  gtk_box_append(GTK_BOX(instance), new_button);
+  g_signal_connect(new_button, "clicked", G_CALLBACK(new_task_click), instance);
+
+  instance->tasks = g_list_store_new(KALENDARIUS_TYPE_TASK);
+
+  GtkMultiSelection* task_selection_model = gtk_multi_selection_new(G_LIST_MODEL(instance->tasks));
+
+  GtkWidget* task_view = gtk_column_view_new(GTK_SELECTION_MODEL (task_selection_model));
+
+  GtkListItemFactory* taskname_factory = gtk_signal_list_item_factory_new();
+  g_signal_connect(taskname_factory, "setup", G_CALLBACK(setup_listitem), NULL);
+  g_signal_connect(taskname_factory, "bind", G_CALLBACK(bind_taskname_listitem), NULL);
+
+  GtkColumnViewColumn *name_column = gtk_column_view_column_new("Name", taskname_factory);
+  gtk_column_view_append_column(GTK_COLUMN_VIEW (task_view), name_column);
+
+  GtkListItemFactory* taskdesc_factory = gtk_signal_list_item_factory_new();
+  g_signal_connect(taskdesc_factory, "setup", G_CALLBACK(setup_listitem), NULL);
+  g_signal_connect(taskdesc_factory, "bind", G_CALLBACK(bind_taskdescription_listitem), NULL);
+  
+  GtkColumnViewColumn *description_column = gtk_column_view_column_new("Beschreibung", taskdesc_factory);
+  gtk_column_view_append_column(GTK_COLUMN_VIEW (task_view), description_column);
+
+  GtkListItemFactory* taskstatus_factory = gtk_signal_list_item_factory_new();
+  g_signal_connect(taskstatus_factory, "setup", G_CALLBACK(setup_listitem), NULL);
+  g_signal_connect(taskstatus_factory, "bind", G_CALLBACK(bind_taskstatus_listitem), NULL);
+  
+  GtkColumnViewColumn *status_column = gtk_column_view_column_new("Status", taskstatus_factory);
+  gtk_column_view_append_column(GTK_COLUMN_VIEW (task_view), status_column);
+
+  gtk_box_append(GTK_BOX(instance), task_view);
+}
+
+GtkWidget* task_view_new() {
+  return g_object_new(TASK_TYPE_VIEW, NULL);
+}
+
+GListStore* task_view_get_list_store(TaskView *self) {
+  return self->tasks;
+}
+

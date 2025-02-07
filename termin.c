@@ -82,7 +82,7 @@ char* kalendarius_termin_get_dauer_as_string(KalendariusTermin* self) {
   char* sdauer;
   int s, m;
   if ( self->mehrtaegig ) {
-    sdauer = malloc(calc_digits(self->tage) + 6);
+    sdauer = malloc(kalendarius_calc_digits(self->tage) + 6);
     sprintf(sdauer, "%i Tage", self->tage);
     return sdauer;
   } else {
@@ -96,25 +96,25 @@ char* kalendarius_termin_get_dauer_as_string(KalendariusTermin* self) {
       return "unbekannt";
     }
     if ( self->dauer < 60 ) {
-      sdauer = malloc(calc_digits(self->dauer) + 9);
+      sdauer = malloc(kalendarius_calc_digits(self->dauer) + 9);
       sprintf(sdauer, "%i Minuten", self->dauer);
       return sdauer;
     }
     if ( self->dauer % 60 == 0 ) {
       s = self->dauer / 60;
-      sdauer = malloc(calc_digits(s) + 9);
+      sdauer = malloc(kalendarius_calc_digits(s) + 9);
       sprintf(sdauer, "%i Stunden", s);
       return sdauer;
     }
     if ( self->dauer > 60 && self->dauer < 120 ) {
       m = self->dauer % 60;
-      sdauer = malloc(calc_digits(s) + calc_digits(m) + 17);
+      sdauer = malloc(kalendarius_calc_digits(s) + kalendarius_calc_digits(m) + 17);
       sprintf(sdauer, "1 Stunde %i Minuten", m);
       return sdauer;
     }
     s = self->dauer / 60;
     m = self->dauer % 60;
-    sdauer = malloc(calc_digits(s) + calc_digits(m) + 18);
+    sdauer = malloc(kalendarius_calc_digits(s) + kalendarius_calc_digits(m) + 18);
     sprintf(sdauer, "%i Stunden %i Minuten", s, m);
     return sdauer;
   }

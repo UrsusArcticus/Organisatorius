@@ -1,5 +1,8 @@
 #pragma once
 
-char* copy_string (const char* source);
-char* concat_strings (const char* s1, const char* s2);
-int calc_digits(int value);
+#include <gtk/gtk.h>
+
+char* kalendarius_copy_string (const char* source);
+char* kalendarius_concat_strings (const char* s1, const char* s2);
+int kalendarius_calc_digits(int value);
+GDate* kalendarius_get_date_today();

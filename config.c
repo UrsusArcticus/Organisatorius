@@ -17,15 +17,15 @@ char* get_config_dir();
 
 #if defined(__linux__)
 char* get_config_dir() {
-	return concat_strings (getenv("HOME"), "/.config/kalendarius/");
+	return kalendarius_concat_strings (getenv("HOME"), "/.config/kalendarius/");
 }
 #elif defined(__APPLE__)
 char* get_config_dir() {
-	return concat_strings (getenv("HOME"), "/Library/Preferences/");
+	return kalendarius_concat_strings (getenv("HOME"), "/Library/Preferences/");
 }
 #elif defined(_WIN32) || defined(_WIN64)
 char* get_config_dir() {
-	return concat_strings (getenv("USERPROFILE"), "\\AppData\\Roaming\\kalendarius\\");
+	return kalendarius_concat_strings (getenv("USERPROFILE"), "\\AppData\\Roaming\\kalendarius\\");
 }
 #endif
 
@@ -47,7 +47,7 @@ Config* create_empty_config() {
 Config* load_config() {
 	check_config_dir();
 	char *config_dir = get_config_dir();
-	char *config_file = concat_strings (config_dir, CONFIG_FILE);
+	char *config_file = kalendarius_concat_strings (config_dir, CONFIG_FILE);
 	free(config_dir);
 	FILE *f;
 	if ( (f = fopen(config_file, "r")) != NULL ) {
@@ -67,7 +67,7 @@ Config* load_config() {
 		Config* config = create_empty_config();
 		cJSON *dataFile = cJSON_GetObjectItemCaseSensitive(configData, "data_file");
 		if (dataFile != NULL) {
-			config->data_file = copy_string(dataFile->valuestring);
+			config->data_file = kalendarius_copy_string(dataFile->valuestring);
 		}
 		cJSON_Delete(configData);
 		free(config_file);
@@ -82,7 +82,7 @@ void save_config(Config* config) {
 		return;
 	}
 	char *config_dir = get_config_dir();
-	char *config_file = concat_strings (config_dir, CONFIG_FILE);
+	char *config_file = kalendarius_concat_strings (config_dir, CONFIG_FILE);
 	check_config_dir();
 	FILE *f;
 	if ((f = fopen(config_file, "w")) != NULL) {
