@@ -5,7 +5,7 @@ static GtkWidget *task_window;
 static GtkWidget *task_title_widget;
 static GtkWidget *task_description_view;
 
-static void ok_click(GtkButton *button, gpointer* store) {
+static void ok_click(GtkButton *button, gpointer* view) {
   GtkEntryBuffer* title_buffer = gtk_entry_get_buffer(GTK_ENTRY (task_title_widget));
   const char* title_buffer_text = gtk_entry_buffer_get_text(title_buffer);
   char* title = kalendarius_copy_string ((char*)title_buffer_text);
@@ -18,13 +18,13 @@ static void ok_click(GtkButton *button, gpointer* store) {
   KalendariusTask* t = kalendarius_task_new();
   kalendarius_task_set_name(t, title);
   kalendarius_task_set_description(t, description);
-  g_list_store_append (G_LIST_STORE(store), t);
+  task_view_tasks_add(TASK_VIEW(view), t);
 
   gtk_window_close (GTK_WINDOW (task_window));
   gtk_window_destroy (GTK_WINDOW (task_window));
 }
 
-void show_new_task_window(GListStore *tasks) {
+void show_new_task_window(TaskView *view) {
   GtkWidget *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 15);
   task_window = gtk_window_new();
   gtk_window_set_title(GTK_WINDOW(task_window), "Neue Aufgabe");
@@ -41,7 +41,7 @@ void show_new_task_window(GListStore *tasks) {
   GtkWidget *button_ok = gtk_button_new();
   gtk_box_append(GTK_BOX(box), button_ok);
   gtk_button_set_label(GTK_BUTTON (button_ok), "OK");
-  g_signal_connect(button_ok, "clicked", G_CALLBACK(ok_click), tasks);
+  g_signal_connect(button_ok, "clicked", G_CALLBACK(ok_click), view);
   gtk_window_set_child(GTK_WINDOW(task_window), box);
   gtk_window_present(GTK_WINDOW (task_window));
 }

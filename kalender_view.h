@@ -1,6 +1,6 @@
 #pragma once
 
-#include <gtk/gtk.h>
+#include "termin.h"
 
 G_BEGIN_DECLS
 
@@ -10,5 +10,11 @@ G_DECLARE_FINAL_TYPE(KalenderView, kalender_view, KALENDER, VIEW, GtkBox)
 GtkWidget* kalender_view_new();
 
 GListStore* kalender_view_get_list_store(KalenderView*);
+
+gboolean kalender_view_is_modified(KalenderView*);
+
+void kalender_view_reset_modified(KalenderView*);
+
+void kalender_view_termin_add(KalenderView*, KalendariusTermin*);
 
 G_END_DECLS

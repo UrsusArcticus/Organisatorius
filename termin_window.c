@@ -21,17 +21,17 @@ GDateTime* create_termin_datetime(GDate* date, int hour, int minute) {
 }
 
 
-static void ok_click(GtkButton *button, gpointer* store) {
+static void ok_click(GtkButton *button, gpointer* view) {
   gtk_window_close (GTK_WINDOW (termin_window));
   gtk_window_destroy (GTK_WINDOW (termin_window));
-  g_list_store_append (G_LIST_STORE(store), get_termin());
+  kalender_view_termin_add(KALENDER_VIEW(view), get_termin());
 }
 
 static void mehrtaegig_toggled() {
   gtk_widget_set_sensitive(anzahl_tage, gtk_check_button_get_active(GTK_CHECK_BUTTON(cb_mehrtaegig)));
 }
 
-void show_new_termin_window(GListStore *termine) {
+void show_new_termin_window(KalenderView *termine) {
   GtkWidget *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 15);
   termin_window = gtk_window_new();
   gtk_window_set_title(GTK_WINDOW(termin_window), "Neuer Termin");

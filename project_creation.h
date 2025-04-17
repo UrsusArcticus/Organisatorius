@@ -1,5 +1,5 @@
 #pragma once
 
-#include "project.h"
+#include "project_view.h"
 
-void show_new_project_window(GListStore*);
+void show_new_project_window(ProjectView*);

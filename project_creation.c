@@ -8,7 +8,7 @@ static GtkWidget *project_priority_widget;
 static GtkWidget *project_scale_widget;
 
 
-static void ok_click(GtkButton *button, gpointer* store) {
+static void ok_click(GtkButton *button, gpointer* view) {
 	gtk_window_close (GTK_WINDOW (project_window));
  	gtk_window_destroy (GTK_WINDOW (project_window));
 
@@ -33,10 +33,10 @@ static void ok_click(GtkButton *button, gpointer* store) {
   	kalendarius_project_set_priority(project, (char)priority);
   	kalendarius_project_set_scale(project, (char)scale);
   	kalendarius_project_set_creation_date(project, kalendarius_get_date_today());
-	g_list_store_append(G_LIST_STORE(store), project);
+	project_view_projects_add(PROJECT_VIEW(view), project);
 }
 
-void show_new_project_window(GListStore *projects) {
+void show_new_project_window(ProjectView *view) {
 	project_window = gtk_window_new();
 	gtk_window_set_title(GTK_WINDOW(project_window), "Neues Projekt");
 	GtkWidget *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 15);
@@ -65,7 +65,7 @@ void show_new_project_window(GListStore *projects) {
 
 	GtkWidget *ok_button = gtk_button_new_with_label("OK");
 	gtk_box_append(GTK_BOX(box), ok_button);
-	g_signal_connect(ok_button, "clicked", G_CALLBACK(ok_click), projects);
+	g_signal_connect(ok_button, "clicked", G_CALLBACK(ok_click), view);
 
 	gtk_window_set_default_size (GTK_WINDOW(project_window), 500, 400);
   	gtk_window_set_child(GTK_WINDOW(project_window), box);

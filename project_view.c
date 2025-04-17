@@ -7,6 +7,7 @@ struct _ProjectView {
 
 	GtkWidget *menu;
 	GListStore *projects;
+  gboolean modified;
 };
 
 struct _ProjectViewClass
@@ -36,8 +37,7 @@ static void new_project_callback() {
 }
 
 static void new_project_clicked(GtkButton* button, gpointer* self) {
-	ProjectView *view = PROJECT_VIEW(self);
-	show_new_project_window(view->projects);
+	show_new_project_window(PROJECT_VIEW(self));
 }
 
 static void project_open() {
@@ -151,6 +151,8 @@ static void project_view_init(ProjectView *self) {
   gtk_column_view_append_column(GTK_COLUMN_VIEW(project_view), scale_column);
   
   gtk_box_append(GTK_BOX(self), project_view);
+
+  self->modified = FALSE;
 }
 
 GtkWidget* project_view_new() {
@@ -159,5 +161,18 @@ GtkWidget* project_view_new() {
 
 GListStore* project_view_get_list_store(ProjectView *self) {
 	return self->projects;
+}
+
+gboolean project_view_is_modified(ProjectView *self) {
+  return self->modified;
+}
+
+void project_view_reset_modified(ProjectView *self) {
+  self->modified = FALSE;
+}
+
+void project_view_projects_add(ProjectView *self, KalendariusProject *project) {
+  g_list_store_append(self->projects, project);
+  self->modified = TRUE;
 }
 

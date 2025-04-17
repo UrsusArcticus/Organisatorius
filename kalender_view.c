@@ -7,6 +7,7 @@ struct _KalenderView {
 
 	GtkWidget *menu;
 	GListStore *termine;
+  gboolean modified;
 };
 
 G_DEFINE_TYPE(KalenderView, kalender_view, GTK_TYPE_BOX)
@@ -27,7 +28,7 @@ static void cp_pressed(GtkGestureClick *click, int, double x, double y, gpointer
 
 static void new_termin_clicked(GtkButton* button, gpointer d) {
   KalenderView *self = KALENDER_VIEW(d);
-  show_new_termin_window(self->termine);
+  show_new_termin_window(self);
 }
 
 static void kalender_view_map(GtkWidget *widget) {
@@ -158,6 +159,8 @@ static void kalender_view_init(KalenderView *instance) {
   gtk_column_view_append_column(GTK_COLUMN_VIEW (kalender_view), info_column);
 
   gtk_box_append(GTK_BOX(instance), kalender_view);
+
+  instance->modified = FALSE;
 }
 
 GtkWidget* kalender_view_new() {
@@ -166,4 +169,17 @@ GtkWidget* kalender_view_new() {
 
 GListStore* kalender_view_get_list_store(KalenderView *self) {
   return self->termine;
+}
+
+gboolean kalender_view_is_modified(KalenderView *self) {
+  return self->modified;
+}
+
+void kalender_view_reset_modified(KalenderView *self) {
+  self->modified = FALSE;
+}
+
+void kalender_view_termin_add(KalenderView *self, KalendariusTermin *t) {
+  g_list_store_append(self->termine, t);
+  self->modified = TRUE;
 }

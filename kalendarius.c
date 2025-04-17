@@ -7,11 +7,25 @@
 #include "project_view.h"
 
 Config *config = NULL;
+GtkApplication *app;
 GtkWidget *window;
 
 GtkWidget *kalender_view;
 GtkWidget *project_view;
 GtkWidget *aufgaben_view;
+
+gboolean close_after_save = FALSE;
+
+void save_file_click();
+
+gboolean check_if_modified() {
+  if (kalender_view_is_modified(KALENDER_VIEW(kalender_view)) || task_view_is_modified(TASK_VIEW(aufgaben_view))
+    || project_view_is_modified(PROJECT_VIEW(project_view))) {
+    return TRUE;
+  } else {
+    return FALSE;
+  }
+}
 
 void init_config() {
   config = load_config();
@@ -23,9 +37,34 @@ void init_config() {
     project_view_get_list_store(PROJECT_VIEW(project_view)));
 }
 
+void save_dlg_finish(GObject* source_object, GAsyncResult* res, gpointer data) {
+  int r = gtk_alert_dialog_choose_finish(GTK_ALERT_DIALOG(source_object), res, NULL); // 0 = Ja, 1 = Nein
+  if ( r == 0 ) {
+    if ( config->data_file != NULL ) {
+      save_file(config->data_file, kalender_view_get_list_store(KALENDER_VIEW(kalender_view)), task_view_get_list_store(TASK_VIEW(aufgaben_view)),
+        project_view_get_list_store(PROJECT_VIEW(project_view)));
+      g_application_quit(G_APPLICATION(app));
+    } else {
+      close_after_save = TRUE;
+      save_file_click();
+    }
+  }
+  else {
+    g_application_quit(G_APPLICATION(app));
+  }
+}
+
 gboolean close_request(GtkWindow* self, gpointer user_data) {
+  gboolean res = FALSE;
+  if (check_if_modified()) {
+    GtkAlertDialog *dlg = gtk_alert_dialog_new("Sollen die Änderugen an den Daten gespeichert werden?");
+    const char *btns[3] = {"Ja", "Nein", NULL};
+    gtk_alert_dialog_set_buttons(dlg, btns);
+    gtk_alert_dialog_choose(dlg, self, NULL, save_dlg_finish, NULL);
+    res = TRUE;
+  }
   save_config(config);
-  return FALSE;
+  return res;
 }
 
 static void activate(GtkApplication *app, gpointer user_data) {
@@ -59,14 +98,23 @@ static void activate(GtkApplication *app, gpointer user_data) {
   init_config();
 }
 
+void reset_data_modified() {
+  kalender_view_reset_modified(KALENDER_VIEW(kalender_view));
+  task_view_reset_modified(TASK_VIEW(aufgaben_view));
+  project_view_reset_modified(PROJECT_VIEW(project_view));
+}
 
 void save_file_callback(GtkFileDialog* dialog, GAsyncResult* res, gpointer data) {
   GFile* f = gtk_file_dialog_save_finish(dialog, res, NULL);
   char* p = g_file_get_path(f);
   save_file(p, kalender_view_get_list_store(KALENDER_VIEW(kalender_view)), task_view_get_list_store(TASK_VIEW(aufgaben_view)),
     project_view_get_list_store(PROJECT_VIEW(project_view)));
+  reset_data_modified();
   config->data_file = p;
   g_object_unref(f);
+  if (close_after_save == TRUE) {
+    g_application_quit(G_APPLICATION(app));
+  }
 }
 
 void load_file_callback(GtkFileDialog* dialog, GAsyncResult* res, gpointer data) {
@@ -74,6 +122,7 @@ void load_file_callback(GtkFileDialog* dialog, GAsyncResult* res, gpointer data)
   char* p = g_file_get_path(f);
   load_file(p, kalender_view_get_list_store(KALENDER_VIEW(kalender_view)), task_view_get_list_store(TASK_VIEW(aufgaben_view)),
     project_view_get_list_store(PROJECT_VIEW(project_view)));
+  reset_data_modified();
   config->data_file = p;
   g_object_unref(f);
 }
@@ -125,7 +174,6 @@ void startup (GtkApplication *app) {
 }
 
 int main (int argc, char **argv) {
-  GtkApplication *app;
   int status;
 
   app = gtk_application_new ("org.gtk.example", G_APPLICATION_DEFAULT_FLAGS);

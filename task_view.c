@@ -1,4 +1,3 @@
-#include "task_view.h"
 #include "task_creation.h"
 
 struct _TaskView {
@@ -6,6 +5,7 @@ struct _TaskView {
 
 	GtkWidget *menu;
 	GListStore *tasks;
+  gboolean modified;
 };
 
 G_DEFINE_TYPE(TaskView, task_view, GTK_TYPE_BOX)
@@ -25,7 +25,7 @@ static void cp_pressed(GtkGestureClick *gesture, int, double x, double y, gpoint
 }
 
 static void new_task_click(GtkButton *button, gpointer* self) {
-  show_new_task_window(TASK_VIEW(self)->tasks);
+  show_new_task_window(TASK_VIEW(self));
 }
 
 static void task_open() {}
@@ -130,6 +130,8 @@ static void task_view_init(TaskView *instance) {
   gtk_column_view_append_column(GTK_COLUMN_VIEW (task_view), status_column);
 
   gtk_box_append(GTK_BOX(instance), task_view);
+
+  instance->modified = FALSE;
 }
 
 GtkWidget* task_view_new() {
@@ -140,3 +142,19 @@ GListStore* task_view_get_list_store(TaskView *self) {
   return self->tasks;
 }
 
+gboolean task_view_is_modified(TaskView *self) {
+  return self->modified;
+}
+
+void task_view_reset_modified(TaskView *self) {
+  self->modified = FALSE;
+}
+
+void task_view_set_modified_true(TaskView *self) {
+  self->modified = TRUE;
+}
+
+void task_view_tasks_add(TaskView *self, KalendariusTask *task) {
+  g_list_store_append(self->tasks, task);
+  self->modified = TRUE;
+}
