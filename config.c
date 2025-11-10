@@ -8,7 +8,7 @@
 #include "cJSON/cJSON.h"
 
 #if defined(__APPLE__)
-const char * CONFIG_FILE = "kalendarius.json";
+const char * CONFIG_FILE = "organisatorius.json";
 #else
 const char * CONFIG_FILE = "config.json";
 #endif
@@ -17,15 +17,15 @@ char* get_config_dir();
 
 #if defined(__linux__)
 char* get_config_dir() {
-	return kalendarius_concat_strings (getenv("HOME"), "/.config/kalendarius/");
+	return organisatorius_concat_strings (getenv("HOME"), "/.config/organisatorius/");
 }
 #elif defined(__APPLE__)
 char* get_config_dir() {
-	return kalendarius_concat_strings (getenv("HOME"), "/Library/Preferences/");
+	return organisatorius_concat_strings (getenv("HOME"), "/Library/Preferences/");
 }
 #elif defined(_WIN32) || defined(_WIN64)
 char* get_config_dir() {
-	return kalendarius_concat_strings (getenv("USERPROFILE"), "\\AppData\\Roaming\\kalendarius\\");
+	return organisatorius_concat_strings (getenv("USERPROFILE"), "\\AppData\\Roaming\\organisatorius\\");
 }
 #endif
 
@@ -42,12 +42,14 @@ void check_config_dir() {
 Config* create_empty_config() {
 	Config* config = malloc(sizeof(Config));
 	config->data_file = "";
+	config->window_width = -1;
+	config->window_height = -1;
 }
 
 Config* load_config() {
 	check_config_dir();
 	char *config_dir = get_config_dir();
-	char *config_file = kalendarius_concat_strings (config_dir, CONFIG_FILE);
+	char *config_file = organisatorius_concat_strings (config_dir, CONFIG_FILE);
 	free(config_dir);
 	FILE *f;
 	if ( (f = fopen(config_file, "r")) != NULL ) {
@@ -67,7 +69,15 @@ Config* load_config() {
 		Config* config = create_empty_config();
 		cJSON *dataFile = cJSON_GetObjectItemCaseSensitive(configData, "data_file");
 		if (dataFile != NULL) {
-			config->data_file = kalendarius_copy_string(dataFile->valuestring);
+			config->data_file = organisatorius_copy_string(dataFile->valuestring);
+		}
+		cJSON *window_width = cJSON_GetObjectItemCaseSensitive(configData, "window_width");
+		if (window_width != NULL) {
+			config->window_width = window_width->valueint;
+		}
+		cJSON *window_height = cJSON_GetObjectItemCaseSensitive(configData, "window_height");
+		if (window_height != NULL) {
+			config->window_height = window_height->valueint;
 		}
 		cJSON_Delete(configData);
 		free(config_file);
@@ -82,12 +92,14 @@ void save_config(Config* config) {
 		return;
 	}
 	char *config_dir = get_config_dir();
-	char *config_file = kalendarius_concat_strings (config_dir, CONFIG_FILE);
+	char *config_file = organisatorius_concat_strings (config_dir, CONFIG_FILE);
 	check_config_dir();
 	FILE *f;
 	if ((f = fopen(config_file, "w")) != NULL) {
 		cJSON * configData = cJSON_CreateObject();
 		cJSON_AddItemToObject(configData, "data_file", cJSON_CreateString(config->data_file));
+		cJSON_AddItemToObject(configData, "window_width", cJSON_CreateNumber(config->window_width));
+		cJSON_AddItemToObject(configData, "window_height", cJSON_CreateNumber(config->window_height));
 		fputs ( cJSON_Print(configData), f );
   		fclose ( f );
   		cJSON_Delete(configData);

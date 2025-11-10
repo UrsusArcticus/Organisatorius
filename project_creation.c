@@ -12,11 +12,11 @@ static void ok_click(GtkButton *button, gpointer* view) {
 	gtk_window_close (GTK_WINDOW (project_window));
  	gtk_window_destroy (GTK_WINDOW (project_window));
 
- 	KalendariusProject *project = kalendarius_project_new();
+ 	OrganisatoriusProject *project = organisatorius_project_new();
 
 	GtkEntryBuffer* name_buffer = gtk_entry_get_buffer(GTK_ENTRY (project_name_widget));
   	const char* name_buffer_text = gtk_entry_buffer_get_text(name_buffer);
-  	char* name = kalendarius_copy_string ((char*)name_buffer_text);
+  	char* name = organisatorius_copy_string ((char*)name_buffer_text);
 
   	GtkTextBuffer *desc_buffer = gtk_text_view_get_buffer (GTK_TEXT_VIEW (project_description_view));
   	GtkTextIter start, end;
@@ -28,11 +28,11 @@ static void ok_click(GtkButton *button, gpointer* view) {
   	priority += 1;
   	scale += 1;
 
-  	kalendarius_project_set_name(project, name);
-  	kalendarius_project_set_description(project, description);
-  	kalendarius_project_set_priority(project, (char)priority);
-  	kalendarius_project_set_scale(project, (char)scale);
-  	kalendarius_project_set_creation_date(project, kalendarius_get_date_today());
+  	organisatorius_project_set_name(project, name);
+  	organisatorius_project_set_description(project, description);
+  	organisatorius_project_set_priority(project, (char)priority);
+  	organisatorius_project_set_scale(project, (char)scale);
+  	organisatorius_project_set_creation_date(project, organisatorius_get_date_today());
 	project_view_projects_add(PROJECT_VIEW(view), project);
 }
 

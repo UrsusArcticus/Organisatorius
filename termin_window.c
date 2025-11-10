@@ -20,7 +20,6 @@ GDateTime* create_termin_datetime(GDate* date, int hour, int minute) {
   return g_date_time_new_local(year, month, day, hour, minute, 0);
 }
 
-
 static void ok_click(GtkButton *button, gpointer* view) {
   gtk_window_close (GTK_WINDOW (termin_window));
   gtk_window_destroy (GTK_WINDOW (termin_window));
@@ -37,7 +36,7 @@ void show_new_termin_window(KalenderView *termine) {
   gtk_window_set_title(GTK_WINDOW(termin_window), "Neuer Termin");
 
   termin_title_widget = gtk_entry_new();
-  calendar = kalendarius_calendar_new();
+  calendar = organisatorius_calendar_new();
   termin_description_view = gtk_text_view_new();
   gtk_box_append(GTK_BOX(box), gtk_label_new("Titel"));
   gtk_box_append(GTK_BOX(box), termin_title_widget);
@@ -78,14 +77,14 @@ void show_new_termin_window(KalenderView *termine) {
   gtk_window_present(GTK_WINDOW (termin_window));
 }
 
-KalendariusTermin* get_termin() {
-	KalendariusTermin* t = kalendarius_termin_new();
+OrganisatoriusTermin* get_termin() {
+	OrganisatoriusTermin* t = organisatorius_termin_new();
 
   GtkEntryBuffer* title_buffer = gtk_entry_get_buffer(GTK_ENTRY (termin_title_widget));
   const char* title_buffer_text = gtk_entry_buffer_get_text(title_buffer);
-  char* title = kalendarius_copy_string ((char*)title_buffer_text);
+  char* title = organisatorius_copy_string ((char*)title_buffer_text);
 
-  GDate *date = kalendarius_calendar_get_date(KALENDARIUS_CALENDAR(calendar));
+  GDate *date = organisatorius_calendar_get_date(ORGANISATORIUS_CALENDAR(calendar));
   int stunde = gtk_spin_button_get_value_as_int(GTK_SPIN_BUTTON(uhr_stunde));
   int minute = gtk_spin_button_get_value_as_int(GTK_SPIN_BUTTON(uhr_minute));
   GDateTime *date_time = create_termin_datetime(date, stunde, minute);
@@ -95,12 +94,12 @@ KalendariusTermin* get_termin() {
   gtk_text_buffer_get_bounds (desc_buffer, &start, &end);
   char* description = gtk_text_buffer_get_text (desc_buffer, &start, &end, TRUE);
 
-  kalendarius_termin_set_betreff(t, title);
-  kalendarius_termin_set_time(t, date_time);
-  kalendarius_termin_set_info(t, description);
-  kalendarius_termin_set_dauer(t, gtk_spin_button_get_value_as_int(GTK_SPIN_BUTTON(dauer)));
-  kalendarius_termin_set_mehrtaegig(t, gtk_check_button_get_active(GTK_CHECK_BUTTON(cb_mehrtaegig)));
-  kalendarius_termin_set_tage(t, gtk_spin_button_get_value_as_int(GTK_SPIN_BUTTON(anzahl_tage)));
+  organisatorius_termin_set_betreff(t, title);
+  organisatorius_termin_set_time(t, date_time);
+  organisatorius_termin_set_info(t, description);
+  organisatorius_termin_set_dauer(t, gtk_spin_button_get_value_as_int(GTK_SPIN_BUTTON(dauer)));
+  organisatorius_termin_set_mehrtaegig(t, gtk_check_button_get_active(GTK_CHECK_BUTTON(cb_mehrtaegig)));
+  organisatorius_termin_set_tage(t, gtk_spin_button_get_value_as_int(GTK_SPIN_BUTTON(anzahl_tage)));
 
   return t;
 }

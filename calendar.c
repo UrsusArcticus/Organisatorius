@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-struct _KalendariusCalendar {
+struct _OrganisatoriusCalendar {
 	GtkBox parent_instance;
 
 	GtkDropDown *day;
@@ -12,26 +12,25 @@ struct _KalendariusCalendar {
 	GtkStringList *years;
 };
 
-G_DEFINE_TYPE(KalendariusCalendar, kalendarius_calendar, GTK_TYPE_BOX)
+G_DEFINE_TYPE(OrganisatoriusCalendar, organisatorius_calendar, GTK_TYPE_BOX)
 
 static void kalenderius_calendar_dispose (GObject *object) {
-	G_OBJECT_CLASS(kalendarius_calendar_parent_class)->dispose (object);
+	G_OBJECT_CLASS(organisatorius_calendar_parent_class)->dispose (object);
 }
 
-static void kalendarius_calendar_finalize(GObject *object) {
-	G_OBJECT_CLASS(kalendarius_calendar_parent_class)->finalize(object);
+static void organisatorius_calendar_finalize(GObject *object) {
+	G_OBJECT_CLASS(organisatorius_calendar_parent_class)->finalize(object);
 }
 
-static void kalendarius_calendar_class_init(KalendariusCalendarClass *klass) {
+static void organisatorius_calendar_class_init(OrganisatoriusCalendarClass *klass) {
 	GObjectClass *object_class = G_OBJECT_CLASS(klass);
   GtkWidgetClass *widget_class = GTK_WIDGET_CLASS(klass);
 
   object_class->dispose = kalenderius_calendar_dispose;
-  object_class->finalize = kalendarius_calendar_finalize;
+  object_class->finalize = organisatorius_calendar_finalize;
 }
 
-static void set_days(KalendariusCalendar *self, int month) {
-	//g_print("month: %d", month);
+static void set_days(OrganisatoriusCalendar *self, int month) {
 	int end_day = (month == 1 || month == 3 || month == 5 || month == 7 || month == 8 || month == 10 || month == 12)
 		? 31 : month == 2 ? 28 : 30;
 	for (int d = 1; d <= end_day; d++) {
@@ -41,7 +40,7 @@ static void set_days(KalendariusCalendar *self, int month) {
 	}
 }
 
-static void set_years(KalendariusCalendar *self, int start_year) {
+static void set_years(OrganisatoriusCalendar *self, int start_year) {
 	for (int y = start_year; y <= start_year+10; y++) {
 		char buffer[5];
 		sprintf(buffer, "%d", y);
@@ -49,7 +48,7 @@ static void set_years(KalendariusCalendar *self, int start_year) {
 	}
 }
 
-static void kalendarius_calendar_init(KalendariusCalendar *instance) {
+static void organisatorius_calendar_init(OrganisatoriusCalendar *instance) {
 
   instance->days = gtk_string_list_new(NULL);
 	instance->day = GTK_DROP_DOWN(gtk_drop_down_new(G_LIST_MODEL(instance->days), NULL));
@@ -76,17 +75,17 @@ static void kalendarius_calendar_init(KalendariusCalendar *instance) {
 }
 
 
-GtkWidget* kalendarius_calendar_new() {
-  return g_object_new(KALENDARIUS_TYPE_CALENDAR, NULL);
+GtkWidget* organisatorius_calendar_new() {
+  return g_object_new(ORGANISATORIUS_TYPE_CALENDAR, NULL);
 }
 
 
-GDate* kalendarius_calendar_get_date(KalendariusCalendar *self) {
+GDate* organisatorius_calendar_get_date(OrganisatoriusCalendar *self) {
 	GDate *date = g_date_new();
-	guint d = gtk_drop_down_get_selected(self->day) + 1;
+	guint d = gtk_drop_down_get_selected(self->day);
 	g_date_set_day(date, d + 1);
-	guint m = gtk_drop_down_get_selected(self->month) + 1;
-  g_date_set_month(date, m);
+	guint m = gtk_drop_down_get_selected(self->month);
+  g_date_set_month(date, m + 1);
   GtkStringObject *y = GTK_STRING_OBJECT(gtk_drop_down_get_selected_item(self->year));
   g_date_set_year(date, atoi(gtk_string_object_get_string(y)));
   return date;

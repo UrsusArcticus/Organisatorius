@@ -8,16 +8,16 @@ static GtkWidget *task_description_view;
 static void ok_click(GtkButton *button, gpointer* view) {
   GtkEntryBuffer* title_buffer = gtk_entry_get_buffer(GTK_ENTRY (task_title_widget));
   const char* title_buffer_text = gtk_entry_buffer_get_text(title_buffer);
-  char* title = kalendarius_copy_string ((char*)title_buffer_text);
+  char* title = organisatorius_copy_string ((char*)title_buffer_text);
 
   GtkTextBuffer *desc_buffer = gtk_text_view_get_buffer (GTK_TEXT_VIEW (task_description_view));
   GtkTextIter start, end;
   gtk_text_buffer_get_bounds (desc_buffer, &start, &end);
   char* description = gtk_text_buffer_get_text (desc_buffer, &start, &end, TRUE);
 
-  KalendariusTask* t = kalendarius_task_new();
-  kalendarius_task_set_name(t, title);
-  kalendarius_task_set_description(t, description);
+  OrganisatoriusTask* t = organisatorius_task_new();
+  organisatorius_task_set_name(t, title);
+  organisatorius_task_set_description(t, description);
   task_view_tasks_add(TASK_VIEW(view), t);
 
   gtk_window_close (GTK_WINDOW (task_window));

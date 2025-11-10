@@ -4,11 +4,11 @@
 
 G_BEGIN_DECLS
 
-#define KALENDARIUS_TYPE_CALENDAR kalendarius_calendar_get_type()
-G_DECLARE_FINAL_TYPE(KalendariusCalendar, kalendarius_calendar, KALENDARIUS, CALENDAR, GtkBox)
+#define ORGANISATORIUS_TYPE_CALENDAR organisatorius_calendar_get_type()
+G_DECLARE_FINAL_TYPE(OrganisatoriusCalendar, organisatorius_calendar, ORGANISATORIUS, CALENDAR, GtkBox)
 
-GtkWidget* kalendarius_calendar_new();
+GtkWidget* organisatorius_calendar_new();
 
-GDate* kalendarius_calendar_get_date(KalendariusCalendar*);
+GDate* organisatorius_calendar_get_date(OrganisatoriusCalendar*);
 
 G_END_DECLS

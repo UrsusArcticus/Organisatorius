@@ -6,37 +6,37 @@ G_BEGIN_DECLS
 
 /* Type declaration */
 
-#define KALENDARIUS_TYPE_TERMIN kalendarius_termin_get_type()
-G_DECLARE_FINAL_TYPE (KalendariusTermin, kalendarius_termin, KALENDARIUS, TERMIN, GObject)
+#define ORGANISATORIUS_TYPE_TERMIN organisatorius_termin_get_type()
+G_DECLARE_FINAL_TYPE (OrganisatoriusTermin, organisatorius_termin, ORGANISATORIUS, TERMIN, GObject)
 
-KalendariusTermin* kalendarius_termin_new(void);
+OrganisatoriusTermin* organisatorius_termin_new(void);
 
-GDateTime* kalendarius_termin_get_time(KalendariusTermin*);
+GDateTime* organisatorius_termin_get_time(OrganisatoriusTermin*);
 
-void kalendarius_termin_set_time(KalendariusTermin*, GDateTime*);
+void organisatorius_termin_set_time(OrganisatoriusTermin*, GDateTime*);
 
-float kalendarius_termin_get_dauer(KalendariusTermin* self);
+float organisatorius_termin_get_dauer(OrganisatoriusTermin* self);
 
-void kalendarius_termin_set_dauer(KalendariusTermin* self, int);
+void organisatorius_termin_set_dauer(OrganisatoriusTermin* self, int);
 
-char* kalendarius_termin_get_betreff(KalendariusTermin*);
+char* organisatorius_termin_get_betreff(OrganisatoriusTermin*);
 
-void kalendarius_termin_set_betreff(KalendariusTermin*, char*);
+void organisatorius_termin_set_betreff(OrganisatoriusTermin*, char*);
 
-char* kalendarius_termin_get_info(KalendariusTermin*);
+char* organisatorius_termin_get_info(OrganisatoriusTermin*);
 
-void kalendarius_termin_set_info(KalendariusTermin*, char*);
+void organisatorius_termin_set_info(OrganisatoriusTermin*, char*);
 
-void kalendarius_termin_set_mehrtaegig(KalendariusTermin* self, gboolean mehrtaegig);
+void organisatorius_termin_set_mehrtaegig(OrganisatoriusTermin* self, gboolean mehrtaegig);
 
-gboolean kalendarius_termin_get_mehrtaegig(KalendariusTermin* self);
+gboolean organisatorius_termin_get_mehrtaegig(OrganisatoriusTermin* self);
 
-void kalendarius_termin_set_tage(KalendariusTermin* self, int tage);
+void organisatorius_termin_set_tage(OrganisatoriusTermin* self, int tage);
 
-int kalendarius_termin_get_tage(KalendariusTermin* self);
+int organisatorius_termin_get_tage(OrganisatoriusTermin* self);
 
-gchar* kalendarius_termin_get_uhrzeit_as_string(KalendariusTermin* self);
+gchar* organisatorius_termin_get_uhrzeit_as_string(OrganisatoriusTermin* self);
 
-char* kalendarius_termin_get_dauer_as_string(KalendariusTermin* self);
+char* organisatorius_termin_get_dauer_as_string(OrganisatoriusTermin* self);
 
 G_END_DECLS

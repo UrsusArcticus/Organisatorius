@@ -7,33 +7,37 @@ G_BEGIN_DECLS
 
 /* Type declaration */
 
-#define KALENDARIUS_TYPE_PROJECT kalendarius_project_get_type()
-G_DECLARE_FINAL_TYPE (KalendariusProject, kalendarius_project, KALENDARIUS, PROJECT, GObject)
+#define ORGANISATORIUS_TYPE_PROJECT organisatorius_project_get_type()
+G_DECLARE_FINAL_TYPE (OrganisatoriusProject, organisatorius_project, ORGANISATORIUS, PROJECT, GObject)
 
-KalendariusProject* kalendarius_project_new(void);
+OrganisatoriusProject* organisatorius_project_new(void);
 
-char* kalendarius_project_get_name(KalendariusProject*);
+char* organisatorius_project_get_name(OrganisatoriusProject*);
 
-void kalendarius_project_set_name(KalendariusProject*, char*);
+void organisatorius_project_set_name(OrganisatoriusProject*, char*);
 
-char* kalendarius_project_get_description(KalendariusProject*);
+char* organisatorius_project_get_kategorie(OrganisatoriusProject*);
 
-void kalendarius_project_set_description(KalendariusProject*, char*);
+void organisatorius_project_set_kategorie(OrganisatoriusProject*, char*);
 
-char kalendarius_project_get_priority(KalendariusProject*);
+char* organisatorius_project_get_description(OrganisatoriusProject*);
 
-void kalendarius_project_set_priority(KalendariusProject*, char);
+void organisatorius_project_set_description(OrganisatoriusProject*, char*);
 
-char* kalendarius_project_get_priority_as_string(KalendariusProject *self);
+char organisatorius_project_get_priority(OrganisatoriusProject*);
 
-char kalendarius_project_get_scale(KalendariusProject*);
+void organisatorius_project_set_priority(OrganisatoriusProject*, char);
 
-void kalendarius_project_set_scale(KalendariusProject*, char);
+char* organisatorius_project_get_priority_as_string(OrganisatoriusProject *self);
 
-GDate* kalendarius_project_get_creation_date(KalendariusProject*);
+char organisatorius_project_get_scale(OrganisatoriusProject*);
 
-void kalendarius_project_set_creation_date(KalendariusProject*, GDate*);
+void organisatorius_project_set_scale(OrganisatoriusProject*, char);
 
-char* kalendarius_project_get_scale_as_string(KalendariusProject*);
+GDate* organisatorius_project_get_creation_date(OrganisatoriusProject*);
+
+void organisatorius_project_set_creation_date(OrganisatoriusProject*, GDate*);
+
+char* organisatorius_project_get_scale_as_string(OrganisatoriusProject*);
 
 G_END_DECLS

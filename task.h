@@ -4,15 +4,17 @@
 
 G_BEGIN_DECLS
 
-#define KALENDARIUS_TYPE_TASK kalendarius_task_get_type()
-G_DECLARE_FINAL_TYPE (KalendariusTask, kalendarius_task, KALENDARIUS, TASK, GObject)
+#define ORGANISATORIUS_TYPE_TASK organisatorius_task_get_type()
+G_DECLARE_FINAL_TYPE (OrganisatoriusTask, organisatorius_task, ORGANISATORIUS, TASK, GObject)
 
-KalendariusTask* kalendarius_task_new(void);
-char* kalendarius_task_get_name (KalendariusTask*);
-char* kalendarius_task_get_description (KalendariusTask*);
-int kalendarius_task_get_status (KalendariusTask*);
-void kalendarius_task_set_name (KalendariusTask*, char*);
-void kalendarius_task_set_description (KalendariusTask*, char*);
-void kalendarius_task_set_status (KalendariusTask*, int);
+OrganisatoriusTask* organisatorius_task_new(void);
+char* organisatorius_task_get_name (OrganisatoriusTask*);
+char* organisatorius_task_get_description (OrganisatoriusTask*);
+int organisatorius_task_get_status (OrganisatoriusTask*);
+void organisatorius_task_set_name (OrganisatoriusTask*, char*);
+void organisatorius_task_set_description (OrganisatoriusTask*, char*);
+void organisatorius_task_set_status (OrganisatoriusTask*, int);
+char* organisatorius_task_get_status_as_string(OrganisatoriusTask*);
+char* organisatorius_task_get_description_fl(OrganisatoriusTask*);
 
 G_END_DECLS
