@@ -44,6 +44,7 @@ Config* create_empty_config() {
 	config->data_file = "";
 	config->window_width = -1;
 	config->window_height = -1;
+	return config;
 }
 
 Config* load_config() {

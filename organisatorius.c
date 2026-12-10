@@ -164,6 +164,10 @@ void load_file_callback(GtkFileDialog* dialog, GAsyncResult* res, gpointer data)
 }
 
 void save_file_click () {
+  
+}
+
+void save_file_as_click () {
   GtkFileDialog* dialog = gtk_file_dialog_new();
   gtk_file_dialog_save(dialog, GTK_WINDOW(window), NULL, (GAsyncReadyCallback)save_file_callback, NULL);
 }
@@ -182,14 +186,11 @@ void menu_action_callback (GSimpleAction *action,
   if ( g_ascii_strcasecmp( action_name, "save" ) == 0 ) {
     save_file_click ();
   }
+  if ( g_ascii_strcasecmp( action_name, "save_as" ) == 0 ) {
+    save_file_as_click ();
+  }
   if ( g_ascii_strcasecmp( action_name, "load" ) == 0 ) {
     load_file_click ();
-  }
-  if ( g_ascii_strcasecmp( action_name, "test" ) == 0 ) {
-    int w = gtk_widget_get_width(window);
-    int h = gtk_widget_get_height(window);
-    g_print("Breite %i\n", w);
-    g_print("Hoehe %i\n", h);
   }
 }
 
@@ -197,8 +198,8 @@ void startup (GtkApplication *app) {
 
   const GActionEntry menu_actions[] = {
     { "save", menu_action_callback, NULL, NULL, NULL, { 0, 0, 0 } },
+    { "save_as", menu_action_callback,  NULL, NULL, NULL, { 0, 0, 0 }},
     { "load", menu_action_callback, NULL, NULL, NULL, { 0, 0, 0 } },
-    { "test", menu_action_callback, NULL, NULL, NULL, { 0, 0, 0 } },
   };
 
   g_action_map_add_action_entries ( G_ACTION_MAP (app), menu_actions, G_N_ELEMENTS (menu_actions), app);
@@ -208,8 +209,9 @@ void startup (GtkApplication *app) {
 
   file_menu = g_menu_new();
   g_menu_append ( file_menu, "Speichern", "app.save" );
+  g_menu_append ( file_menu, "Speichern unter", "app.save_as");
   g_menu_append ( file_menu, "Laden", "app.load" );
-  g_menu_append ( file_menu, "Testen", "app.test");
+  //g_menu_append ( file_menu, "Testen", "app.test");
   app_menu = g_menu_new();
   g_menu_append_submenu(app_menu, "Datei", G_MENU_MODEL(file_menu));
   gtk_application_set_menubar(app, G_MENU_MODEL(app_menu));
