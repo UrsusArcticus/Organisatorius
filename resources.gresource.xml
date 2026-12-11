@@ -2,5 +2,6 @@
 <gresources>
   <gresource prefix="/org/organisatorius/Icons">
     <file>icon.png</file>
+    <file alias="128x128/apps/icon.png">icon.png</file>
   </gresource>
 </gresources>

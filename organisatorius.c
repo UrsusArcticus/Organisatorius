@@ -9,6 +9,7 @@
 #include "backup_view.h"
 #include "subscription_view.h"
 #include "document_view.h"
+#include "icon_install.h"
 
 Config *config = NULL;
 GtkApplication *app;
@@ -127,7 +128,7 @@ static void activate(GtkApplication *app, gpointer user_data) {
 
   gtk_application_window_set_show_menubar(GTK_APPLICATION_WINDOW (window), TRUE);
   GtkIconTheme *theme = gtk_icon_theme_get_for_display (gdk_display_get_default ());
-  gtk_icon_theme_add_resource_path (theme, "/org/organisatorius/icons/");
+  gtk_icon_theme_add_resource_path (theme, "/org/organisatorius/Icons/");
   gtk_window_set_icon_name(GTK_WINDOW (window), "icon");
   g_signal_connect(GTK_WINDOW (window), "close-request", G_CALLBACK(close_request), NULL);
   gtk_window_present (GTK_WINDOW (window));
@@ -223,6 +224,7 @@ void startup (GtkApplication *app) {
 
 int main (int argc, char **argv) {
   int status;
+  app_icon_install(argv[0]);
   app = gtk_application_new ("org.organisatorius", G_APPLICATION_DEFAULT_FLAGS);
   g_signal_connect (app, "startup", G_CALLBACK (startup), NULL);
   g_signal_connect (app, "activate", G_CALLBACK (activate), NULL);
