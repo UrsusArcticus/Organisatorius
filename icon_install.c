@@ -38,8 +38,6 @@ void app_icon_install(const gchar *argv0) {
   gchar *applications_dir = g_build_filename(data_dir, "applications", NULL);
   gchar *desktop_path = g_build_filename(applications_dir, "org.organisatorius.desktop", NULL);
 
-  g_print("Icon path: %s\n", icon_path);
-
   if (!g_file_test(icon_path, G_FILE_TEST_IS_REGULAR)) {
     if (!ensure_user_directory(icon_dir)) {
       goto out;
