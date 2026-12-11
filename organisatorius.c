@@ -127,9 +127,6 @@ static void activate(GtkApplication *app, gpointer user_data) {
   gtk_window_set_child(GTK_WINDOW (window), pages);
 
   gtk_application_window_set_show_menubar(GTK_APPLICATION_WINDOW (window), TRUE);
-  GtkIconTheme *theme = gtk_icon_theme_get_for_display (gdk_display_get_default ());
-  gtk_icon_theme_add_resource_path (theme, "/org/organisatorius/Icons/");
-  gtk_window_set_icon_name(GTK_WINDOW (window), "icon");
   g_signal_connect(GTK_WINDOW (window), "close-request", G_CALLBACK(close_request), NULL);
   gtk_window_present (GTK_WINDOW (window));
   init_config();
@@ -208,7 +205,6 @@ void startup (GtkApplication *app) {
   g_action_map_add_action_entries ( G_ACTION_MAP (app), menu_actions, G_N_ELEMENTS (menu_actions), app);
 
   GMenu * app_menu, * file_menu;
-  GMenuItem *menu_item;
 
   file_menu = g_menu_new();
   g_menu_append ( file_menu, "Speichern", "app.save" );
